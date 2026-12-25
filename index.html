@@ -625,7 +625,7 @@
       const version = lookupVersion;
       lookupButton.disabled = true;
       try {
-        const matches = await rpc('wedding_search', { p_name: name });
+        const matches = await rpc('wedding_search_named', { p_name: name });
         if (version !== lookupVersion) return;
         if (!matches.length) {
           showMessage('lookupError', 'Nenhum nome encontrado. Confira a grafia e tente novamente.');
@@ -636,7 +636,7 @@
             const button = document.createElement('button');
             button.type = 'button';
             button.className = 'btn btn-outline';
-            button.textContent = match.name + ' · Grupo ' + match.group_number;
+            button.textContent = match.name + ' · ' + match.group_label;
             button.addEventListener('click', () => openGroup(match, name));
             $('matchButtons').append(button);
           }
@@ -668,7 +668,7 @@
         selection = params;
         draftGuests = guests;
         savedGuests = new Map(guests.map(guest => [guest.id, { ...guest }]));
-        $('groupTitle').textContent = 'Convite de ' + match.name;
+        $('groupTitle').textContent = 'Convite · ' + match.group_label;
         $('groupCount').textContent = guests.length + (guests.length === 1 ? ' convidado' : ' convidados');
         $('saveResponses').disabled = false;
         renderGuests();
@@ -806,12 +806,12 @@
           return;
         }
         $('adminLogout').hidden = false;
-        const guests = await rpc('wedding_dashboard');
+        const guests = await rpc('wedding_dashboard_named');
         if (version !== dashboardVersion) return;
         const byGroup = new Map();
         for (const guest of guests) {
           const number = guest.group_number;
-          if (!byGroup.has(number)) byGroup.set(number, { name: 'Grupo ' + number, guests: [] });
+          if (!byGroup.has(number)) byGroup.set(number, { name: guest.group_label, guests: [] });
           byGroup.get(number).guests.push(guest);
         }
         groups = [...byGroup.values()];
